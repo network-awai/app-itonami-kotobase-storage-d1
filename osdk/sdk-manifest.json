@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-app-itonami-kotobase-storage-d1-v1",
+  "ontologyApiName": "networkAwaiAppItonamiKotobaseStorageD1",
+  "ontologySha256": "c1238d18e4a170d221299901119919c73cfd2a65d61e9d51b5dabea554e22870",
+  "ontologyMetadataSha256": "d429d60865f0547e92ac292d6e361af0b978487082d0621990597dc4edf3d59d",
+  "sdkTreeSha256": "fd0af641605bc8191b4c43c6a55de49850ee05efcff45b0a4df06a48372471de",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "f84eda11eb786e0bd935031ebc7471f109d27583fb0c428bc2b3494cccc096b7"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "aee1da8288aaffa396ac7fda38d8290b0462961cc3740a4a4732af9f2d0fd4b5"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "c636ac98d07831139180ee89f3d505e32b3ad606de8834d843d8e92ee87975f2"
+    },
+    {
+      "path": "sdk/ontology/actions/advanceMutableRef.ts",
+      "sha256": "2548f64400af195dc4b985d81d0d95f4350487e021fbf01bbe5c91877cdc4724"
+    },
+    {
+      "path": "sdk/ontology/actions/initiateR2Backfill.ts",
+      "sha256": "9151d694c17a6abbf81485964d8ba0425b263baf08caf6bf98c01a2e25bc5a33"
+    },
+    {
+      "path": "sdk/ontology/actions/persistImmutableBlock.ts",
+      "sha256": "7b3166a8a5ae8e73a996c5ccbfee18b6bb042dffd46ca943249d76e4b3eacf69"
+    },
+    {
+      "path": "sdk/ontology/actions/rebuildDatomicProjection.ts",
+      "sha256": "f7ce996ec4a4be5e8cc27e5688ca7cd76199ed4604582d7eca9d322fbf954220"
+    },
+    {
+      "path": "sdk/ontology/actions/runSloQualification.ts",
+      "sha256": "f9cb757720b221ec02baa7c298a0487f70bcc94d5b5f9c21a3788bd366435b76"
+    },
+    {
+      "path": "sdk/ontology/actions/suspendTenantScope.ts",
+      "sha256": "e9badbf9bea883d6854693f64ec41f610f5f9a7c405e8fc396a9a46545759f98"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "51682783adcd0397396e7c85589732b9343878c320ded9483a6ca1a7f0c2cd0d"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "8f03b110faff55adc3ce7122796596f46dba31db37a316cdefaff04472f10fb2"
+    },
+    {
+      "path": "sdk/ontology/objects/DatomicProjection.ts",
+      "sha256": "ef45fdb5401f4132fdfb0a7206ff98c6af08751562decdec0480df4d1a677c85"
+    },
+    {
+      "path": "sdk/ontology/objects/ImmutableBlock.ts",
+      "sha256": "e8ea7ea1ba8c2bc61b89a4378776d60c464dd70b380c402bf3d11c61b7913d6e"
+    },
+    {
+      "path": "sdk/ontology/objects/MutableRef.ts",
+      "sha256": "cfe5dab058f01c450ee69dfac3ad15d9b491970c899d34183b6f12ed388cffff"
+    },
+    {
+      "path": "sdk/ontology/objects/R2BackfillRecord.ts",
+      "sha256": "89001c1d8354c36abd2624190c8595a1fc22be7c21855b17a794a20e35cb2f7f"
+    },
+    {
+      "path": "sdk/ontology/objects/SloQualification.ts",
+      "sha256": "682cc957f74091bf9863e08d76d7360dafa0f5d2f484ea590933442785c03d16"
+    },
+    {
+      "path": "sdk/ontology/objects/TenantScope.ts",
+      "sha256": "20e5a73274b154dd6577558477249efcdebb6281c7f143eb722eff0060eb3015"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
