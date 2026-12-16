@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace rebuildDatomicProjection {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,12 +28,6 @@ export namespace rebuildDatomicProjection {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityCount: {
-      displayName: 'EntityCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,23 +41,23 @@ export namespace rebuildDatomicProjection {
       nullable: false;
       type: 'string';
     };
-    graphCidIndex: {
-      displayName: 'GraphCidIndex';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     isConsistent: {
       displayName: 'IsConsistent';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastTxTimestamp: {
-      displayName: 'LastTxTimestamp';
+    lastProjectedAt: {
+      displayName: 'LastProjectedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     projectionId: {
       displayName: 'ProjectionId';
@@ -65,8 +65,32 @@ export namespace rebuildDatomicProjection {
       nullable: false;
       type: 'string';
     };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     schemaVersion: {
       displayName: 'SchemaVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceBlockCid: {
+      displayName: 'SourceBlockCid';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    tenantId: {
+      displayName: 'TenantId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    txCount: {
+      displayName: 'TxCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -86,28 +110,36 @@ export namespace rebuildDatomicProjection {
   };
 
   /**
-   * Rebuild the Datomic-shaped projection from source blocks, applying the current schema migration version.
+   * Triggers a full rebuild of the Datomic projection from source blocks, resetting transaction count and marking consistency as pending.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly entityCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly graphCidIndex?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly isConsistent?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastTxTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly lastProjectedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly projectionId: ActionParam.PrimitiveType<'string'>;
 
-    readonly schemaVersion: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly schemaVersion?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceBlockCid: ActionParam.PrimitiveType<'string'>;
+
+    readonly tenantId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly txCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace rebuildDatomicProjection {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Rebuild the Datomic-shaped projection from source blocks, applying the current schema migration version.
+     * Triggers a full rebuild of the Datomic projection from source blocks, resetting transaction count and marking consistency as pending.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: rebuildDatomicProjection.Params,
@@ -132,29 +164,33 @@ export namespace rebuildDatomicProjection {
 }
 
 /**
- * Rebuild the Datomic-shaped projection from source blocks, applying the current schema migration version.
+ * Triggers a full rebuild of the Datomic projection from source blocks, resetting transaction count and marking consistency as pending.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"integer">} entityCount
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [graphCidIndex]
  * @param {ActionParam.PrimitiveType<"boolean">} [isConsistent]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastTxTimestamp
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastProjectedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} projectionId
- * @param {ActionParam.PrimitiveType<"integer">} schemaVersion
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [schemaVersion]
+ * @param {ActionParam.PrimitiveType<"string">} sourceBlockCid
+ * @param {ActionParam.PrimitiveType<"string">} [tenantId]
+ * @param {ActionParam.PrimitiveType<"integer">} txCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface rebuildDatomicProjection extends ActionDefinition<rebuildDatomicProjection.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'rebuildDatomicProjection';
-    description: 'Rebuild the Datomic-shaped projection from source blocks, applying the current schema migration version.';
+    description: 'Triggers a full rebuild of the Datomic projection from source blocks, resetting transaction count and marking consistency as pending.';
     displayName: 'Rebuild Datomic Projection';
     modifiedEntities: {
       DatomicProjection: {

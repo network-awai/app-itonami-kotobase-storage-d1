@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ImmutableBlock } from './ImmutableBlock.js';
-import type { MutableRef } from './MutableRef.js';
+import type { DatomicProjection } from './DatomicProjection.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,38 @@ import type {
 
 export namespace TenantScope {
   export type PropertyKeys =
+    | 'allowedCapabilities'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'isSuspended'
-    | 'maxStorageBytes'
-    | 'provisionedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'suspendedAt'
     | 'tenantId'
     | 'tenantName'
     | 'updatedAt'
-    | 'usedStorageBytes'
     | 'validationDigest';
 
   export interface Links {
-    readonly ownedBlocks: ImmutableBlock.ObjectSet;
-    readonly scopedRefs: MutableRef.ObjectSet;
+    readonly governedProjections: DatomicProjection.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AllowedCapabilities'
+     */
+    readonly allowedCapabilities: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,15 +82,21 @@ export namespace TenantScope {
     /**
      *   property status: active
      *
-     *   display name: 'MaxStorageBytes'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maxStorageBytes: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProvisionedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly provisionedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SuspendedAt'
+     */
+    readonly suspendedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -97,12 +115,6 @@ export namespace TenantScope {
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'UsedStorageBytes'
-     */
-    readonly usedStorageBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +151,7 @@ export interface TenantScope extends $ObjectTypeDefinition {
     strictProps: TenantScope.StrictProps;
     requiredProps: 'tenantId';
     apiName: 'TenantScope';
-    description: 'A tenant boundary that governs which blocks and references are visible, enforcing deny-by-default capability authorization.';
+    description: 'A tenant-scoped access boundary that governs which blocks, refs, and projections a tenant can read or write, with deny-by-default authorization.';
     displayName: 'Tenant Scope';
     icon: {
       type: 'blueprint';
@@ -148,19 +160,30 @@ export interface TenantScope extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ownedBlocks: $ObjectMetadata.Link<ImmutableBlock, true>;
-      scopedRefs: $ObjectMetadata.Link<MutableRef, true>;
+      governedProjections: $ObjectMetadata.Link<DatomicProjection, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'tenantId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AllowedCapabilities'
+       */
+      allowedCapabilities: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,15 +217,21 @@ export interface TenantScope extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MaxStorageBytes'
+       *   display name: 'OntologyVerificationState'
        */
-      maxStorageBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProvisionedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      provisionedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SuspendedAt'
+       */
+      suspendedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,12 +250,6 @@ export interface TenantScope extends $ObjectTypeDefinition {
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'UsedStorageBytes'
-       */
-      usedStorageBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

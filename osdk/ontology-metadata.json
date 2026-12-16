@@ -2,8 +2,8 @@
   "actionTypes": {
     "advance-mutable-ref": {
       "apiName": "advance-mutable-ref",
-      "description": "Update a mutable reference to point to a new block CID, recording the previous CID for successor chain tracking.",
-      "displayName": "Advance Mutable Reference",
+      "description": "Advances a mutable reference to point to a new immutable block, incrementing the advance count and recording the previous block CID.",
+      "displayName": "Advance Mutable Ref",
       "operations": [
         {
           "objectTypeApiName": "MutableRef",
@@ -11,6 +11,33 @@
         }
       ],
       "parameters": {
+        "advanceCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "AdvanceCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "blockId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BlockId",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,12 +47,12 @@
           "required": true,
           "typeClasses": []
         },
-        "currentCid": {
+        "currentBlockCid": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CurrentCid",
+          "displayName": "CurrentBlockCid",
           "required": true,
           "typeClasses": []
         },
@@ -109,12 +136,30 @@
           "required": false,
           "typeClasses": []
         },
-        "previousCid": {
+        "lastAdvancedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastAdvancedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PreviousCid",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "previousBlockCid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PreviousBlockCid",
           "required": true,
           "typeClasses": []
         },
@@ -127,21 +172,12 @@
           "required": true,
           "typeClasses": []
         },
-        "refVersion": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "RefVersion",
-          "required": true,
-          "typeClasses": []
-        },
-        "tenantId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TenantId",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -169,7 +205,7 @@
     },
     "initiate-r2-backfill": {
       "apiName": "initiate-r2-backfill",
-      "description": "Start a backfill operation to migrate blocks from the retired D1 database to R2 object storage.",
+      "description": "Initiates a backfill operation to migrate a block from D1 storage to R2, creating a new backfill record with pending status.",
       "displayName": "Initiate R2 Backfill",
       "operations": [
         {
@@ -187,13 +223,22 @@
           "required": true,
           "typeClasses": []
         },
-        "backfillStatus": {
+        "bytesTransferred": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "BytesTransferred",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BackfillStatus",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "completedAt": {
@@ -285,12 +330,39 @@
             }
           }
         },
-        "sourceBlockId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceBlockId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "r2ObjectKey": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "R2ObjectKey",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceBlockCid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceBlockCid",
           "required": true,
           "typeClasses": []
         },
@@ -303,12 +375,12 @@
           "required": false,
           "typeClasses": []
         },
-        "targetR2Key": {
+        "status": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetR2Key",
+          "displayName": "Status",
           "required": true,
           "typeClasses": []
         },
@@ -336,7 +408,7 @@
     },
     "persist-immutable-block": {
       "apiName": "persist-immutable-block",
-      "description": "Create a new immutable block with content-addressed CID and CACAO-signed authority, enforcing tenant quota limits.",
+      "description": "Creates a new immutable block record with content-addressed CID and records the storage backend used for persistence.",
       "displayName": "Persist Immutable Block",
       "operations": [
         {
@@ -363,13 +435,13 @@
           "required": true,
           "typeClasses": []
         },
-        "blockSizeBytes": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BlockSizeBytes",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "contentCid": {
@@ -461,13 +533,31 @@
             }
           }
         },
-        "isRetired": {
+        "isReplicated": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsRetired",
+          "displayName": "IsReplicated",
           "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "payloadSizeBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "PayloadSizeBytes",
+          "required": true,
           "typeClasses": []
         },
         "projectionId": {
@@ -488,6 +578,15 @@
           "required": false,
           "typeClasses": []
         },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "storageBackend": {
           "dataType": {
             "type": "string"
@@ -495,15 +594,6 @@
           "description": "",
           "displayName": "StorageBackend",
           "required": true,
-          "typeClasses": []
-        },
-        "tenantId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TenantId",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -530,7 +620,7 @@
     },
     "rebuild-datomic-projection": {
       "apiName": "rebuild-datomic-projection",
-      "description": "Rebuild the Datomic-shaped projection from source blocks, applying the current schema migration version.",
+      "description": "Triggers a full rebuild of the Datomic projection from source blocks, resetting transaction count and marking consistency as pending.",
       "displayName": "Rebuild Datomic Projection",
       "operations": [
         {
@@ -539,6 +629,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -554,15 +653,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EntityCount",
           "required": true,
           "typeClasses": []
         },
@@ -628,15 +718,6 @@
             }
           }
         },
-        "graphCidIndex": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GraphCidIndex",
-          "required": false,
-          "typeClasses": []
-        },
         "isConsistent": {
           "dataType": {
             "type": "boolean"
@@ -646,13 +727,22 @@
           "required": false,
           "typeClasses": []
         },
-        "lastTxTimestamp": {
+        "lastProjectedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastTxTimestamp",
+          "displayName": "LastProjectedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "projectionId": {
@@ -664,12 +754,48 @@
           "required": true,
           "typeClasses": []
         },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "schemaVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SchemaVersion",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceBlockCid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceBlockCid",
+          "required": true,
+          "typeClasses": []
+        },
+        "tenantId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TenantId",
+          "required": false,
+          "typeClasses": []
+        },
+        "txCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "SchemaVersion",
+          "displayName": "TxCount",
           "required": true,
           "typeClasses": []
         },
@@ -697,7 +823,7 @@
     },
     "run-slo-qualification": {
       "apiName": "run-slo-qualification",
-      "description": "Evaluate current deployment metrics against defined SLO targets and record qualification results.",
+      "description": "Executes an SLO qualification run against storage operations, measuring latency and determining pass/fail against the target threshold.",
       "displayName": "Run SLO Qualification",
       "operations": [
         {
@@ -706,6 +832,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -792,24 +927,33 @@
           },
           "description": "",
           "displayName": "IsQualified",
-          "required": false,
-          "typeClasses": []
-        },
-        "measuredAvailability": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "MeasuredAvailability",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "measuredLatencyMs": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "MeasuredLatencyMs",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "qualificationId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "QualificationId",
           "required": true,
           "typeClasses": []
         },
@@ -822,27 +966,36 @@
           "required": false,
           "typeClasses": []
         },
-        "sloId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SloId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
-        "targetAvailability": {
+        "sampleCount": {
           "dataType": {
-            "type": "double"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "TargetAvailability",
-          "required": true,
+          "displayName": "SampleCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "sloTier": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SloTier",
+          "required": false,
           "typeClasses": []
         },
         "targetLatencyMs": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
           "displayName": "TargetLatencyMs",
@@ -873,7 +1026,7 @@
     },
     "suspend-tenant-scope": {
       "apiName": "suspend-tenant-scope",
-      "description": "Suspend a tenant scope to enforce deny-by-default authorization, blocking all new block and ref operations.",
+      "description": "Suspends a tenant scope, revoking all read and write capabilities and recording the suspension timestamp.",
       "displayName": "Suspend Tenant Scope",
       "operations": [
         {
@@ -882,6 +1035,24 @@
         }
       ],
       "parameters": {
+        "allowedCapabilities": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "AllowedCapabilities",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -968,24 +1139,33 @@
           },
           "description": "",
           "displayName": "IsSuspended",
-          "required": false,
-          "typeClasses": []
-        },
-        "maxStorageBytes": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "MaxStorageBytes",
           "required": true,
           "typeClasses": []
         },
-        "provisionedAt": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "suspendedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "ProvisionedAt",
+          "displayName": "SuspendedAt",
           "required": false,
           "typeClasses": []
         },
@@ -1016,15 +1196,6 @@
           "required": false,
           "typeClasses": []
         },
-        "usedStorageBytes": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "UsedStorageBytes",
-          "required": true,
-          "typeClasses": []
-        },
         "validationDigest": {
           "dataType": {
             "type": "string"
@@ -1041,117 +1212,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-itonami-kotobase-storage-d1 under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DatomicProjection": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1160,11 +1323,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "indexedBlocks",
+          "apiName": "sourceBlocks",
           "cardinality": "MANY",
-          "displayName": "indexedBlocks",
-          "linkTypeRid": "ri.DatomicProjection.projection-indexes-block.ImmutableBlock",
+          "displayName": "sourceBlocks",
+          "linkTypeRid": "ri.DatomicProjection.projection-derived-from-block.ImmutableBlock",
           "objectTypeApiName": "ImmutableBlock",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "governingTenant",
+          "cardinality": "ONE",
+          "displayName": "governingTenant",
+          "foreignKeyPropertyApiName": "tenantId",
+          "linkTypeRid": "ri.TenantScope.tenant-governs-projection.DatomicProjection",
+          "objectTypeApiName": "TenantScope",
           "status": "ACTIVE"
         }
       ],
@@ -1172,7 +1344,7 @@
         "aliases": [],
         "apiName": "DatomicProjection",
         "datasources": [],
-        "description": "A Datomic-shaped projection layer that indexes immutable blocks and mutable refs into a queryable graph structure.",
+        "description": "A Datomic-shaped projection derived from immutable blocks, used for query-time graph traversal and temporal indexing.",
         "displayName": "Datomic Projection",
         "icon": {
           "color": "#2D72D2",
@@ -1182,6 +1354,18 @@
         "pluralDisplayName": "",
         "primaryKey": "projectionId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DatomicProjection.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1200,18 +1384,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.DatomicProjection.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EntityCount",
-            "rid": "ri.DatomicProjection.entityCount",
             "status": {
               "type": "active"
             },
@@ -1242,18 +1414,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "graphCidIndex": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GraphCidIndex",
-            "rid": "ri.DatomicProjection.graphCidIndex",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "isConsistent": {
             "dataType": {
               "type": "boolean"
@@ -1266,12 +1426,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastTxTimestamp": {
+          "lastProjectedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastTxTimestamp",
-            "rid": "ri.DatomicProjection.lastTxTimestamp",
+            "displayName": "LastProjectedAt",
+            "rid": "ri.DatomicProjection.lastProjectedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DatomicProjection.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1290,12 +1462,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DatomicProjection.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "schemaVersion": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
             "displayName": "SchemaVersion",
             "rid": "ri.DatomicProjection.schemaVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceBlockCid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceBlockCid",
+            "rid": "ri.DatomicProjection.sourceBlockCid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tenantId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TenantId",
+            "rid": "ri.DatomicProjection.tenantId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "txCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TxCount",
+            "rid": "ri.DatomicProjection.txCount",
             "status": {
               "type": "active"
             },
@@ -1336,7 +1556,7 @@
     "ImmutableBlock": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1345,12 +1565,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "owningTenant",
-          "cardinality": "ONE",
-          "displayName": "owningTenant",
-          "foreignKeyPropertyApiName": "tenantId",
-          "linkTypeRid": "ri.TenantScope.tenant-owns-block.ImmutableBlock",
-          "objectTypeApiName": "TenantScope",
+          "apiName": "mutableRefs",
+          "cardinality": "MANY",
+          "displayName": "mutableRefs",
+          "linkTypeRid": "ri.ImmutableBlock.block-has-mutable-ref.MutableRef",
+          "objectTypeApiName": "MutableRef",
           "status": "ACTIVE"
         },
         {
@@ -1358,26 +1577,44 @@
           "cardinality": "ONE",
           "displayName": "referencingRef",
           "foreignKeyPropertyApiName": "refId",
-          "linkTypeRid": "ri.MutableRef.ref-points-to-block.ImmutableBlock",
+          "linkTypeRid": "ri.MutableRef.mutable-ref-points-to-block.ImmutableBlock",
           "objectTypeApiName": "MutableRef",
           "status": "ACTIVE"
         },
         {
-          "apiName": "sourceBlock",
+          "apiName": "derivedProjection",
           "cardinality": "ONE",
-          "displayName": "sourceBlock",
+          "displayName": "derivedProjection",
+          "foreignKeyPropertyApiName": "projectionId",
+          "linkTypeRid": "ri.DatomicProjection.projection-derived-from-block.ImmutableBlock",
+          "objectTypeApiName": "DatomicProjection",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "backfillRecord",
+          "cardinality": "ONE",
+          "displayName": "backfillRecord",
           "foreignKeyPropertyApiName": "backfillId",
-          "linkTypeRid": "ri.R2BackfillRecord.backfill-source-block.ImmutableBlock",
+          "linkTypeRid": "ri.R2BackfillRecord.backfill-targets-block.ImmutableBlock",
           "objectTypeApiName": "R2BackfillRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "indexingProjection",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "indexingProjection",
-          "foreignKeyPropertyApiName": "projectionId",
-          "linkTypeRid": "ri.DatomicProjection.projection-indexes-block.ImmutableBlock",
-          "objectTypeApiName": "DatomicProjection",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kotobase-storage-d1-ontology-to-repository-anchor.ImmutableBlock",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kotobase-storage-d1-ontology-to-canonical-parent.ImmutableBlock",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1385,7 +1622,7 @@
         "aliases": [],
         "apiName": "ImmutableBlock",
         "datasources": [],
-        "description": "A content-addressed immutable block stored in D1 or R2, identified by its CID and backed by a CACAO-signed authority.",
+        "description": "A content-addressed immutable block persisted through the D1 or R2 storage backend, identified by its CID.",
         "displayName": "Immutable Block",
         "icon": {
           "color": "#2D72D2",
@@ -1419,12 +1656,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "blockSizeBytes": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "BlockSizeBytes",
-            "rid": "ri.ImmutableBlock.blockSizeBytes",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ImmutableBlock.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1491,12 +1728,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRetired": {
+          "isReplicated": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsRetired",
-            "rid": "ri.ImmutableBlock.isRetired",
+            "displayName": "IsReplicated",
+            "rid": "ri.ImmutableBlock.isReplicated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ImmutableBlock.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "payloadSizeBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PayloadSizeBytes",
+            "rid": "ri.ImmutableBlock.payloadSizeBytes",
             "status": {
               "type": "active"
             },
@@ -1527,24 +1788,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "storageBackend": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StorageBackend",
-            "rid": "ri.ImmutableBlock.storageBackend",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ImmutableBlock.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "tenantId": {
+          "storageBackend": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TenantId",
-            "rid": "ri.ImmutableBlock.tenantId",
+            "displayName": "StorageBackend",
+            "rid": "ri.ImmutableBlock.storageBackend",
             "status": {
               "type": "active"
             },
@@ -1585,7 +1846,7 @@
     "MutableRef": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1594,20 +1855,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "referencedBlocks",
-          "cardinality": "MANY",
-          "displayName": "referencedBlocks",
-          "linkTypeRid": "ri.MutableRef.ref-points-to-block.ImmutableBlock",
+          "apiName": "sourceBlock",
+          "cardinality": "ONE",
+          "displayName": "sourceBlock",
+          "foreignKeyPropertyApiName": "blockId",
+          "linkTypeRid": "ri.ImmutableBlock.block-has-mutable-ref.MutableRef",
           "objectTypeApiName": "ImmutableBlock",
           "status": "ACTIVE"
         },
         {
-          "apiName": "scopeTenant",
-          "cardinality": "ONE",
-          "displayName": "scopeTenant",
-          "foreignKeyPropertyApiName": "tenantId",
-          "linkTypeRid": "ri.TenantScope.tenant-scoped-ref.MutableRef",
-          "objectTypeApiName": "TenantScope",
+          "apiName": "pointedBlocks",
+          "cardinality": "MANY",
+          "displayName": "pointedBlocks",
+          "linkTypeRid": "ri.MutableRef.mutable-ref-points-to-block.ImmutableBlock",
+          "objectTypeApiName": "ImmutableBlock",
           "status": "ACTIVE"
         }
       ],
@@ -1615,7 +1876,7 @@
         "aliases": [],
         "apiName": "MutableRef",
         "datasources": [],
-        "description": "A mutable pointer that maps a logical key to the current immutable block CID, supporting Datomic-style retraction and successor chains.",
+        "description": "A mutable pointer that references an ImmutableBlock and can be advanced to point to a new block, enabling content-addressed versioning.",
         "displayName": "Mutable Reference",
         "icon": {
           "color": "#2D72D2",
@@ -1625,6 +1886,42 @@
         "pluralDisplayName": "",
         "primaryKey": "refId",
         "properties": {
+          "advanceCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "AdvanceCount",
+            "rid": "ri.MutableRef.advanceCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "blockId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "BlockId",
+            "rid": "ri.MutableRef.blockId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MutableRef.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1637,12 +1934,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "currentCid": {
+          "currentBlockCid": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CurrentCid",
-            "rid": "ri.MutableRef.currentCid",
+            "displayName": "CurrentBlockCid",
+            "rid": "ri.MutableRef.currentBlockCid",
             "status": {
               "type": "active"
             },
@@ -1697,12 +1994,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "previousCid": {
+          "lastAdvancedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastAdvancedAt",
+            "rid": "ri.MutableRef.lastAdvancedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PreviousCid",
-            "rid": "ri.MutableRef.previousCid",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MutableRef.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "previousBlockCid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PreviousBlockCid",
+            "rid": "ri.MutableRef.previousBlockCid",
             "status": {
               "type": "active"
             },
@@ -1721,24 +2042,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "refVersion": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "RefVersion",
-            "rid": "ri.MutableRef.refVersion",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "tenantId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TenantId",
-            "rid": "ri.MutableRef.tenantId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MutableRef.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1779,7 +2088,7 @@
     "R2BackfillRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1791,7 +2100,7 @@
           "apiName": "backfilledBlocks",
           "cardinality": "MANY",
           "displayName": "backfilledBlocks",
-          "linkTypeRid": "ri.R2BackfillRecord.backfill-source-block.ImmutableBlock",
+          "linkTypeRid": "ri.R2BackfillRecord.backfill-targets-block.ImmutableBlock",
           "objectTypeApiName": "ImmutableBlock",
           "status": "ACTIVE"
         }
@@ -1800,7 +2109,7 @@
         "aliases": [],
         "apiName": "R2BackfillRecord",
         "datasources": [],
-        "description": "A record tracking the migration of blocks from the retired D1 database to R2 object storage, including qualification status.",
+        "description": "A record tracking the migration of blocks from D1 to R2 storage, including authority cutover status.",
         "displayName": "R2 Backfill Record",
         "icon": {
           "color": "#2D72D2",
@@ -1822,12 +2131,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "backfillStatus": {
+          "bytesTransferred": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "BytesTransferred",
+            "rid": "ri.R2BackfillRecord.bytesTransferred",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BackfillStatus",
-            "rid": "ri.R2BackfillRecord.backfillStatus",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.R2BackfillRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1894,12 +2215,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceBlockId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceBlockId",
-            "rid": "ri.R2BackfillRecord.sourceBlockId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.R2BackfillRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "r2ObjectKey": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "R2ObjectKey",
+            "rid": "ri.R2BackfillRecord.r2ObjectKey",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.R2BackfillRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceBlockCid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceBlockCid",
+            "rid": "ri.R2BackfillRecord.sourceBlockCid",
             "status": {
               "type": "active"
             },
@@ -1918,12 +2275,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetR2Key": {
+          "status": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetR2Key",
-            "rid": "ri.R2BackfillRecord.targetR2Key",
+            "displayName": "Status",
+            "rid": "ri.R2BackfillRecord.status",
             "status": {
               "type": "active"
             },
@@ -1964,7 +2321,7 @@
     "SloQualification": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1976,7 +2333,7 @@
         "aliases": [],
         "apiName": "SloQualification",
         "datasources": [],
-        "description": "A service-level objective qualification record tracking whether a deployment meets latency, throughput, and availability targets.",
+        "description": "A qualification record validating that storage operations meet defined service-level objectives for latency, throughput, and availability.",
         "displayName": "SLO Qualification",
         "icon": {
           "color": "#2D72D2",
@@ -1984,8 +2341,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "sloId",
+        "primaryKey": "qualificationId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SloQualification.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2046,24 +2415,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "measuredAvailability": {
+          "measuredLatencyMs": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "MeasuredAvailability",
-            "rid": "ri.SloQualification.measuredAvailability",
+            "displayName": "MeasuredLatencyMs",
+            "rid": "ri.SloQualification.measuredLatencyMs",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "measuredLatencyMs": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "MeasuredLatencyMs",
-            "rid": "ri.SloQualification.measuredLatencyMs",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SloQualification.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "qualificationId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "QualificationId",
+            "rid": "ri.SloQualification.qualificationId",
             "status": {
               "type": "active"
             },
@@ -2082,24 +2463,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sloId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SloId",
-            "rid": "ri.SloQualification.sloId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SloQualification.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetAvailability": {
+          "sampleCount": {
             "dataType": {
-              "type": "double"
+              "type": "integer"
             },
-            "displayName": "TargetAvailability",
-            "rid": "ri.SloQualification.targetAvailability",
+            "displayName": "SampleCount",
+            "rid": "ri.SloQualification.sampleCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sloTier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SloTier",
+            "rid": "ri.SloQualification.sloTier",
             "status": {
               "type": "active"
             },
@@ -2108,7 +2501,7 @@
           },
           "targetLatencyMs": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
             "displayName": "TargetLatencyMs",
             "rid": "ri.SloQualification.targetLatencyMs",
@@ -2145,14 +2538,14 @@
         },
         "rid": "ri.SloQualification",
         "status": "ACTIVE",
-        "titleProperty": "sloId"
+        "titleProperty": "qualificationId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "TenantScope": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2161,19 +2554,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "ownedBlocks",
+          "apiName": "governedProjections",
           "cardinality": "MANY",
-          "displayName": "ownedBlocks",
-          "linkTypeRid": "ri.TenantScope.tenant-owns-block.ImmutableBlock",
-          "objectTypeApiName": "ImmutableBlock",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "scopedRefs",
-          "cardinality": "MANY",
-          "displayName": "scopedRefs",
-          "linkTypeRid": "ri.TenantScope.tenant-scoped-ref.MutableRef",
-          "objectTypeApiName": "MutableRef",
+          "displayName": "governedProjections",
+          "linkTypeRid": "ri.TenantScope.tenant-governs-projection.DatomicProjection",
+          "objectTypeApiName": "DatomicProjection",
           "status": "ACTIVE"
         }
       ],
@@ -2181,7 +2566,7 @@
         "aliases": [],
         "apiName": "TenantScope",
         "datasources": [],
-        "description": "A tenant boundary that governs which blocks and references are visible, enforcing deny-by-default capability authorization.",
+        "description": "A tenant-scoped access boundary that governs which blocks, refs, and projections a tenant can read or write, with deny-by-default authorization.",
         "displayName": "Tenant Scope",
         "icon": {
           "color": "#2D72D2",
@@ -2191,6 +2576,30 @@
         "pluralDisplayName": "",
         "primaryKey": "tenantId",
         "properties": {
+          "allowedCapabilities": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "AllowedCapabilities",
+            "rid": "ri.TenantScope.allowedCapabilities",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TenantScope.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2251,24 +2660,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "maxStorageBytes": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "MaxStorageBytes",
-            "rid": "ri.TenantScope.maxStorageBytes",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TenantScope.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "provisionedAt": {
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TenantScope.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "suspendedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "ProvisionedAt",
-            "rid": "ri.TenantScope.provisionedAt",
+            "displayName": "SuspendedAt",
+            "rid": "ri.TenantScope.suspendedAt",
             "status": {
               "type": "active"
             },
@@ -2311,18 +2732,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "usedStorageBytes": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "UsedStorageBytes",
-            "rid": "ri.TenantScope.usedStorageBytes",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "validationDigest": {
             "dataType": {
               "type": "string"
@@ -2341,54 +2750,176 @@
         "titleProperty": "tenantId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kotobaseStorageD1OntologyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kotobaseStorageD1OntologyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kotobase-storage-d1-ontology-to-repository-anchor.ImmutableBlock",
+          "objectTypeApiName": "ImmutableBlock",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kotobaseStorageD1OntologyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kotobaseStorageD1OntologyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kotobase-storage-d1-ontology-to-canonical-parent.ImmutableBlock",
+          "objectTypeApiName": "ImmutableBlock",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppItonamiKotobaseStorageD1",
-    "description": "Ontology for the Cloudflare D1-backed Kotobase immutable-block storage adapter, covering block lifecycle, tenant-scoped authorization, R2 backfill provenance, and Datomic projection semantics.",
-    "displayName": "Kotobase D1 Storage Adapter Ontology",
+    "description": "Ontology for the Kotobase immutable-block/mutable-ref storage layer with Datomic-shaped projections, R2 backfill records, SLO qualification, and tenant-scoped access control.",
+    "displayName": "Kotobase D1 Storage Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-itonami-kotobase-storage-d1-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

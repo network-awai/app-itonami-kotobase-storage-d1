@@ -17,10 +17,16 @@ export namespace initiateR2Backfill {
       nullable: false;
       type: 'string';
     };
-    backfillStatus: {
-      displayName: 'BackfillStatus';
+    bytesTransferred: {
+      displayName: 'BytesTransferred';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     completedAt: {
@@ -53,8 +59,26 @@ export namespace initiateR2Backfill {
       nullable: false;
       type: 'string';
     };
-    sourceBlockId: {
-      displayName: 'SourceBlockId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    r2ObjectKey: {
+      displayName: 'R2ObjectKey';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceBlockCid: {
+      displayName: 'SourceBlockCid';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -65,8 +89,8 @@ export namespace initiateR2Backfill {
       nullable: true;
       type: 'timestamp';
     };
-    targetR2Key: {
-      displayName: 'TargetR2Key';
+    status: {
+      displayName: 'Status';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,12 +110,14 @@ export namespace initiateR2Backfill {
   };
 
   /**
-   * Start a backfill operation to migrate blocks from the retired D1 database to R2 object storage.
+   * Initiates a backfill operation to migrate a block from D1 storage to R2, creating a new backfill record with pending status.
    */
   export interface Params {
     readonly backfillId: ActionParam.PrimitiveType<'string'>;
 
-    readonly backfillStatus: ActionParam.PrimitiveType<'string'>;
+    readonly bytesTransferred?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -103,11 +129,17 @@ export namespace initiateR2Backfill {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly sourceBlockId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly r2ObjectKey: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceBlockCid: ActionParam.PrimitiveType<'string'>;
 
     readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly targetR2Key: ActionParam.PrimitiveType<'string'>;
+    readonly status: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace initiateR2Backfill {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Start a backfill operation to migrate blocks from the retired D1 database to R2 object storage.
+     * Initiates a backfill operation to migrate a block from D1 storage to R2, creating a new backfill record with pending status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateR2Backfill.Params,
@@ -132,29 +164,33 @@ export namespace initiateR2Backfill {
 }
 
 /**
- * Start a backfill operation to migrate blocks from the retired D1 database to R2 object storage.
+ * Initiates a backfill operation to migrate a block from D1 storage to R2, creating a new backfill record with pending status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} backfillId
- * @param {ActionParam.PrimitiveType<"string">} backfillStatus
+ * @param {ActionParam.PrimitiveType<"integer">} [bytesTransferred]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} sourceBlockId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} r2ObjectKey
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceBlockCid
  * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
- * @param {ActionParam.PrimitiveType<"string">} targetR2Key
+ * @param {ActionParam.PrimitiveType<"string">} status
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface initiateR2Backfill extends ActionDefinition<initiateR2Backfill.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateR2Backfill';
-    description: 'Start a backfill operation to migrate blocks from the retired D1 database to R2 object storage.';
+    description: 'Initiates a backfill operation to migrate a block from D1 storage to R2, creating a new backfill record with pending status.';
     displayName: 'Initiate R2 Backfill';
     modifiedEntities: {
       R2BackfillRecord: {

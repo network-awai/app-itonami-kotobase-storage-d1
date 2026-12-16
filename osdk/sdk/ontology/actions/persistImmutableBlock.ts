@@ -23,11 +23,11 @@ export namespace persistImmutableBlock {
       nullable: false;
       type: 'string';
     };
-    blockSizeBytes: {
-      displayName: 'BlockSizeBytes';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     contentCid: {
       displayName: 'ContentCid';
@@ -59,11 +59,23 @@ export namespace persistImmutableBlock {
       nullable: false;
       type: 'string';
     };
-    isRetired: {
-      displayName: 'IsRetired';
+    isReplicated: {
+      displayName: 'IsReplicated';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    payloadSizeBytes: {
+      displayName: 'PayloadSizeBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     projectionId: {
       displayName: 'ProjectionId';
@@ -77,16 +89,16 @@ export namespace persistImmutableBlock {
       nullable: true;
       type: 'string';
     };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     storageBackend: {
       displayName: 'StorageBackend';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    tenantId: {
-      displayName: 'TenantId';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -104,14 +116,14 @@ export namespace persistImmutableBlock {
   };
 
   /**
-   * Create a new immutable block with content-addressed CID and CACAO-signed authority, enforcing tenant quota limits.
+   * Creates a new immutable block record with content-addressed CID and records the storage backend used for persistence.
    */
   export interface Params {
     readonly backfillId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly blockId: ActionParam.PrimitiveType<'string'>;
 
-    readonly blockSizeBytes: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly contentCid: ActionParam.PrimitiveType<'string'>;
 
@@ -123,15 +135,19 @@ export namespace persistImmutableBlock {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRetired?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isReplicated?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly payloadSizeBytes: ActionParam.PrimitiveType<'integer'>;
 
     readonly projectionId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly refId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly storageBackend: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly tenantId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly storageBackend: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -141,7 +157,7 @@ export namespace persistImmutableBlock {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a new immutable block with content-addressed CID and CACAO-signed authority, enforcing tenant quota limits.
+     * Creates a new immutable block record with content-addressed CID and records the storage backend used for persistence.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: persistImmutableBlock.Params,
@@ -156,7 +172,7 @@ export namespace persistImmutableBlock {
 }
 
 /**
- * Create a new immutable block with content-addressed CID and CACAO-signed authority, enforcing tenant quota limits.
+ * Creates a new immutable block record with content-addressed CID and records the storage backend used for persistence.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
@@ -164,24 +180,26 @@ export namespace persistImmutableBlock {
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [backfillId]
  * @param {ActionParam.PrimitiveType<"string">} blockId
- * @param {ActionParam.PrimitiveType<"integer">} blockSizeBytes
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} contentCid
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRetired]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isReplicated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} payloadSizeBytes
  * @param {ActionParam.PrimitiveType<"string">} [projectionId]
  * @param {ActionParam.PrimitiveType<"string">} [refId]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} storageBackend
- * @param {ActionParam.PrimitiveType<"string">} [tenantId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface persistImmutableBlock extends ActionDefinition<persistImmutableBlock.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'persistImmutableBlock';
-    description: 'Create a new immutable block with content-addressed CID and CACAO-signed authority, enforcing tenant quota limits.';
+    description: 'Creates a new immutable block record with content-addressed CID and records the storage backend used for persistence.';
     displayName: 'Persist Immutable Block';
     modifiedEntities: {
       ImmutableBlock: {

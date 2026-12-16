@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ImmutableBlock } from './ImmutableBlock.js';
+import type { TenantScope } from './TenantScope.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,35 @@ import type {
 
 export namespace DatomicProjection {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityCount'
     | 'executionMode'
     | 'governanceStatus'
-    | 'graphCidIndex'
     | 'isConsistent'
-    | 'lastTxTimestamp'
+    | 'lastProjectedAt'
+    | 'ontologyVerificationState'
     | 'projectionId'
+    | 'repositoryAnchorId'
     | 'schemaVersion'
+    | 'sourceBlockCid'
+    | 'tenantId'
+    | 'txCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly indexedBlocks: ImmutableBlock.ObjectSet;
+    readonly governingTenant: $SingleLinkAccessor<TenantScope>;
+    readonly sourceBlocks: ImmutableBlock.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,12 +62,6 @@ export namespace DatomicProjection {
     /**
      *   property status: active
      *
-     *   display name: 'EntityCount'
-     */
-    readonly entityCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -68,21 +74,21 @@ export namespace DatomicProjection {
     /**
      *   property status: active
      *
-     *   display name: 'GraphCidIndex'
-     */
-    readonly graphCidIndex: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IsConsistent'
      */
     readonly isConsistent: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastTxTimestamp'
+     *   display name: 'LastProjectedAt'
      */
-    readonly lastTxTimestamp: $PropType['timestamp'] | undefined;
+    readonly lastProjectedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +98,33 @@ export namespace DatomicProjection {
     /**
      *   property status: active
      *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'SchemaVersion'
      */
-    readonly schemaVersion: $PropType['integer'] | undefined;
+    readonly schemaVersion: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceBlockCid'
+     */
+    readonly sourceBlockCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TenantId'
+     */
+    readonly tenantId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TxCount'
+     */
+    readonly txCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +167,7 @@ export interface DatomicProjection extends $ObjectTypeDefinition {
     strictProps: DatomicProjection.StrictProps;
     requiredProps: 'projectionId';
     apiName: 'DatomicProjection';
-    description: 'A Datomic-shaped projection layer that indexes immutable blocks and mutable refs into a queryable graph structure.';
+    description: 'A Datomic-shaped projection derived from immutable blocks, used for query-time graph traversal and temporal indexing.';
     displayName: 'Datomic Projection';
     icon: {
       type: 'blueprint';
@@ -146,18 +176,25 @@ export interface DatomicProjection extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      indexedBlocks: $ObjectMetadata.Link<ImmutableBlock, true>;
+      governingTenant: $ObjectMetadata.Link<TenantScope, false>;
+      sourceBlocks: $ObjectMetadata.Link<ImmutableBlock, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'projectionId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,12 +210,6 @@ export interface DatomicProjection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityCount'
-       */
-      entityCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -191,21 +222,21 @@ export interface DatomicProjection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GraphCidIndex'
-       */
-      graphCidIndex: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IsConsistent'
        */
       isConsistent: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastTxTimestamp'
+       *   display name: 'LastProjectedAt'
        */
-      lastTxTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastProjectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +246,33 @@ export interface DatomicProjection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'SchemaVersion'
        */
-      schemaVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      schemaVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceBlockCid'
+       */
+      sourceBlockCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TenantId'
+       */
+      tenantId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TxCount'
+       */
+      txCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

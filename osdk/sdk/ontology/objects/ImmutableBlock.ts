@@ -1,10 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TenantScope } from './TenantScope.js';
 import type { MutableRef } from './MutableRef.js';
-import type { R2BackfillRecord } from './R2BackfillRecord.js';
 import type { DatomicProjection } from './DatomicProjection.js';
+import type { R2BackfillRecord } from './R2BackfillRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -22,25 +23,29 @@ export namespace ImmutableBlock {
   export type PropertyKeys =
     | 'backfillId'
     | 'blockId'
-    | 'blockSizeBytes'
+    | 'canonicalTargetId'
     | 'contentCid'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRetired'
+    | 'isReplicated'
+    | 'ontologyVerificationState'
+    | 'payloadSizeBytes'
     | 'projectionId'
     | 'refId'
+    | 'repositoryAnchorId'
     | 'storageBackend'
-    | 'tenantId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly indexingProjection: $SingleLinkAccessor<DatomicProjection>;
-    readonly owningTenant: $SingleLinkAccessor<TenantScope>;
+    readonly backfillRecord: $SingleLinkAccessor<R2BackfillRecord>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly derivedProjection: $SingleLinkAccessor<DatomicProjection>;
+    readonly mutableRefs: MutableRef.ObjectSet;
     readonly referencingRef: $SingleLinkAccessor<MutableRef>;
-    readonly sourceBlock: $SingleLinkAccessor<R2BackfillRecord>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -59,9 +64,9 @@ export namespace ImmutableBlock {
     /**
      *   property status: active
      *
-     *   display name: 'BlockSizeBytes'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly blockSizeBytes: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,9 +100,21 @@ export namespace ImmutableBlock {
     /**
      *   property status: active
      *
-     *   display name: 'IsRetired'
+     *   display name: 'IsReplicated'
      */
-    readonly isRetired: $PropType['boolean'] | undefined;
+    readonly isReplicated: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PayloadSizeBytes'
+     */
+    readonly payloadSizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -113,15 +130,15 @@ export namespace ImmutableBlock {
     /**
      *   property status: active
      *
-     *   display name: 'StorageBackend'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly storageBackend: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TenantId'
+     *   display name: 'StorageBackend'
      */
-    readonly tenantId: $PropType['string'] | undefined;
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -164,7 +181,7 @@ export interface ImmutableBlock extends $ObjectTypeDefinition {
     strictProps: ImmutableBlock.StrictProps;
     requiredProps: 'blockId';
     apiName: 'ImmutableBlock';
-    description: 'A content-addressed immutable block stored in D1 or R2, identified by its CID and backed by a CACAO-signed authority.';
+    description: 'A content-addressed immutable block persisted through the D1 or R2 storage backend, identified by its CID.';
     displayName: 'Immutable Block';
     icon: {
       type: 'blueprint';
@@ -173,16 +190,18 @@ export interface ImmutableBlock extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      indexingProjection: $ObjectMetadata.Link<DatomicProjection, false>;
-      owningTenant: $ObjectMetadata.Link<TenantScope, false>;
+      backfillRecord: $ObjectMetadata.Link<R2BackfillRecord, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      derivedProjection: $ObjectMetadata.Link<DatomicProjection, false>;
+      mutableRefs: $ObjectMetadata.Link<MutableRef, true>;
       referencingRef: $ObjectMetadata.Link<MutableRef, false>;
-      sourceBlock: $ObjectMetadata.Link<R2BackfillRecord, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'blockId';
@@ -203,9 +222,9 @@ export interface ImmutableBlock extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BlockSizeBytes'
+       *   display name: 'CanonicalTargetId'
        */
-      blockSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -239,9 +258,21 @@ export interface ImmutableBlock extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRetired'
+       *   display name: 'IsReplicated'
        */
-      isRetired: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isReplicated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PayloadSizeBytes'
+       */
+      payloadSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -257,15 +288,15 @@ export interface ImmutableBlock extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StorageBackend'
+       *   display name: 'RepositoryAnchorId'
        */
-      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TenantId'
+       *   display name: 'StorageBackend'
        */
-      tenantId: $PropertyDef<'string', 'nullable', 'single'>;
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

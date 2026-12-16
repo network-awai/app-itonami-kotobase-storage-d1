@@ -16,16 +16,19 @@ import type {
 
 export namespace SloQualification {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'isQualified'
-    | 'measuredAvailability'
     | 'measuredLatencyMs'
+    | 'ontologyVerificationState'
+    | 'qualificationId'
     | 'qualifiedAt'
-    | 'sloId'
-    | 'targetAvailability'
+    | 'repositoryAnchorId'
+    | 'sampleCount'
+    | 'sloTier'
     | 'targetLatencyMs'
     | 'updatedAt'
     | 'validationDigest';
@@ -33,6 +36,12 @@ export namespace SloQualification {
   export type Links = {};
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,15 +75,21 @@ export namespace SloQualification {
     /**
      *   property status: active
      *
-     *   display name: 'MeasuredAvailability'
+     *   display name: 'MeasuredLatencyMs'
      */
-    readonly measuredAvailability: $PropType['double'] | undefined;
+    readonly measuredLatencyMs: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MeasuredLatencyMs'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly measuredLatencyMs: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'QualificationId'
+     */
+    readonly qualificationId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -84,21 +99,27 @@ export namespace SloQualification {
     /**
      *   property status: active
      *
-     *   display name: 'SloId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sloId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetAvailability'
+     *   display name: 'SampleCount'
      */
-    readonly targetAvailability: $PropType['double'] | undefined;
+    readonly sampleCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SloTier'
+     */
+    readonly sloTier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'TargetLatencyMs'
      */
-    readonly targetLatencyMs: $PropType['integer'] | undefined;
+    readonly targetLatencyMs: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -132,16 +153,16 @@ export interface SloQualification extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SloQualification';
-  primaryKeyApiName: 'sloId';
+  primaryKeyApiName: 'qualificationId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SloQualification.ObjectSet;
     props: SloQualification.Props;
     linksType: SloQualification.Links;
     strictProps: SloQualification.StrictProps;
-    requiredProps: 'sloId';
+    requiredProps: 'qualificationId';
     apiName: 'SloQualification';
-    description: 'A service-level objective qualification record tracking whether a deployment meets latency, throughput, and availability targets.';
+    description: 'A qualification record validating that storage operations meet defined service-level objectives for latency, throughput, and availability.';
     displayName: 'SLO Qualification';
     icon: {
       type: 'blueprint';
@@ -150,16 +171,22 @@ export interface SloQualification extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {};
     pluralDisplayName: '';
-    primaryKeyApiName: 'sloId';
+    primaryKeyApiName: 'qualificationId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,15 +220,21 @@ export interface SloQualification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MeasuredAvailability'
+       *   display name: 'MeasuredLatencyMs'
        */
-      measuredAvailability: $PropertyDef<'double', 'nullable', 'single'>;
+      measuredLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MeasuredLatencyMs'
+       *   display name: 'OntologyVerificationState'
        */
-      measuredLatencyMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'QualificationId'
+       */
+      qualificationId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,21 +244,27 @@ export interface SloQualification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SloId'
+       *   display name: 'RepositoryAnchorId'
        */
-      sloId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetAvailability'
+       *   display name: 'SampleCount'
        */
-      targetAvailability: $PropertyDef<'double', 'nullable', 'single'>;
+      sampleCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SloTier'
+       */
+      sloTier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'TargetLatencyMs'
        */
-      targetLatencyMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      targetLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -241,7 +280,7 @@ export interface SloQualification extends $ObjectTypeDefinition {
     };
     rid: 'ri.SloQualification';
     status: 'ACTIVE';
-    titleProperty: 'sloId';
+    titleProperty: 'qualificationId';
     type: 'object';
     visibility: undefined;
   };
@@ -251,7 +290,7 @@ export const SloQualification = {
   type: 'object',
   apiName: 'SloQualification',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'sloId',
+  primaryKeyApiName: 'qualificationId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SloQualification',

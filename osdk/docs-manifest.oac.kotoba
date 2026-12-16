@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for network-awai/app-itonami-kotobase-storage-d1
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.kotobasestoraged1ontology.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-itonami-kotobase-storage-d1")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 8790)
+    (:md/sha256 "c045e1ce74666bba0b89851299e6214eb8e58ee25e5404c738554981dbacc395"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/datomic-coverage.md")
+    (:md/role :doc)
+    (:md/bytes 7210)
+    (:md/sha256 "5e4d6ed6b6d97609f132625eda6713cd0cc4e75c896409165aa93def3d3112e9"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/evidence/r2-authority-cutover-2026-08-04.md")
+    (:md/role :doc)
+    (:md/bytes 5852)
+    (:md/sha256 "60418d97f84523a657b2873f4818c952688035e6115a1d9cc86af07a790f3c6f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/slo.md")
+    (:md/role :doc)
+    (:md/bytes 2074)
+    (:md/sha256 "3c07adb59156144c276407760b0807f747f0ca944877ab95b64ebf27c953d178"))
+
+)
