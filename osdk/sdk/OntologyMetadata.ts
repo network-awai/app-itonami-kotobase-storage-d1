@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/kotobase-storage-d1-adapter-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/kotobase-storage-d1-ontology-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.network-awai-app-itonami-kotobase-storage-d1-v1';
 /**

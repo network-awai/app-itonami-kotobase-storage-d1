@@ -11,14 +11,32 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace advanceMutableRef {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    advanceCount: {
+      displayName: 'AdvanceCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    blockId: {
+      displayName: 'BlockId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    currentCid: {
-      displayName: 'CurrentCid';
+    currentBlockCid: {
+      displayName: 'CurrentBlockCid';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,8 +65,20 @@ export namespace advanceMutableRef {
       nullable: true;
       type: 'boolean';
     };
-    previousCid: {
-      displayName: 'PreviousCid';
+    lastAdvancedAt: {
+      displayName: 'LastAdvancedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    previousBlockCid: {
+      displayName: 'PreviousBlockCid';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,14 +89,8 @@ export namespace advanceMutableRef {
       nullable: false;
       type: 'string';
     };
-    refVersion: {
-      displayName: 'RefVersion';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    tenantId: {
-      displayName: 'TenantId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,12 +110,18 @@ export namespace advanceMutableRef {
   };
 
   /**
-   * Update a mutable reference to point to a new block CID, recording the previous CID for successor chain tracking.
+   * Advances a mutable reference to point to a new immutable block, incrementing the advance count and recording the previous block CID.
    */
   export interface Params {
+    readonly advanceCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly blockId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly currentCid: ActionParam.PrimitiveType<'string'>;
+    readonly currentBlockCid: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +131,15 @@ export namespace advanceMutableRef {
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly previousCid: ActionParam.PrimitiveType<'string'>;
+    readonly lastAdvancedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly previousBlockCid: ActionParam.PrimitiveType<'string'>;
 
     readonly refId: ActionParam.PrimitiveType<'string'>;
 
-    readonly refVersion: ActionParam.PrimitiveType<'integer'>;
-
-    readonly tenantId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace advanceMutableRef {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Update a mutable reference to point to a new block CID, recording the previous CID for successor chain tracking.
+     * Advances a mutable reference to point to a new immutable block, incrementing the advance count and recording the previous block CID.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: advanceMutableRef.Params,
@@ -132,30 +164,34 @@ export namespace advanceMutableRef {
 }
 
 /**
- * Update a mutable reference to point to a new block CID, recording the previous CID for successor chain tracking.
+ * Advances a mutable reference to point to a new immutable block, incrementing the advance count and recording the previous block CID.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} advanceCount
+ * @param {ActionParam.PrimitiveType<"string">} [blockId]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} currentCid
+ * @param {ActionParam.PrimitiveType<"string">} currentBlockCid
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} previousCid
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastAdvancedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} previousBlockCid
  * @param {ActionParam.PrimitiveType<"string">} refId
- * @param {ActionParam.PrimitiveType<"integer">} refVersion
- * @param {ActionParam.PrimitiveType<"string">} [tenantId]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface advanceMutableRef extends ActionDefinition<advanceMutableRef.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'advanceMutableRef';
-    description: 'Update a mutable reference to point to a new block CID, recording the previous CID for successor chain tracking.';
-    displayName: 'Advance Mutable Reference';
+    description: 'Advances a mutable reference to point to a new immutable block, incrementing the advance count and recording the previous block CID.';
+    displayName: 'Advance Mutable Ref';
     modifiedEntities: {
       MutableRef: {
         created: true;

@@ -18,15 +18,19 @@ import type {
 export namespace R2BackfillRecord {
   export type PropertyKeys =
     | 'backfillId'
-    | 'backfillStatus'
+    | 'bytesTransferred'
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'sourceBlockId'
+    | 'ontologyVerificationState'
+    | 'r2ObjectKey'
+    | 'repositoryAnchorId'
+    | 'sourceBlockCid'
     | 'startedAt'
-    | 'targetR2Key'
+    | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -44,9 +48,15 @@ export namespace R2BackfillRecord {
     /**
      *   property status: active
      *
-     *   display name: 'BackfillStatus'
+     *   display name: 'BytesTransferred'
      */
-    readonly backfillStatus: $PropType['string'] | undefined;
+    readonly bytesTransferred: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +90,27 @@ export namespace R2BackfillRecord {
     /**
      *   property status: active
      *
-     *   display name: 'SourceBlockId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceBlockId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'R2ObjectKey'
+     */
+    readonly r2ObjectKey: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceBlockCid'
+     */
+    readonly sourceBlockCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +120,9 @@ export namespace R2BackfillRecord {
     /**
      *   property status: active
      *
-     *   display name: 'TargetR2Key'
+     *   display name: 'Status'
      */
-    readonly targetR2Key: $PropType['string'] | undefined;
+    readonly status: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface R2BackfillRecord extends $ObjectTypeDefinition {
     strictProps: R2BackfillRecord.StrictProps;
     requiredProps: 'backfillId';
     apiName: 'R2BackfillRecord';
-    description: 'A record tracking the migration of blocks from the retired D1 database to R2 object storage, including qualification status.';
+    description: 'A record tracking the migration of blocks from D1 to R2 storage, including authority cutover status.';
     displayName: 'R2 Backfill Record';
     icon: {
       type: 'blueprint';
@@ -146,10 +174,10 @@ export interface R2BackfillRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       backfilledBlocks: $ObjectMetadata.Link<ImmutableBlock, true>;
@@ -167,9 +195,15 @@ export interface R2BackfillRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BackfillStatus'
+       *   display name: 'BytesTransferred'
        */
-      backfillStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      bytesTransferred: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +237,27 @@ export interface R2BackfillRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceBlockId'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceBlockId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'R2ObjectKey'
+       */
+      r2ObjectKey: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceBlockCid'
+       */
+      sourceBlockCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +267,9 @@ export interface R2BackfillRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TargetR2Key'
+       *   display name: 'Status'
        */
-      targetR2Key: $PropertyDef<'string', 'nullable', 'single'>;
+      status: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

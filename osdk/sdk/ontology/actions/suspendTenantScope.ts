@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace suspendTenantScope {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    allowedCapabilities: {
+      displayName: 'AllowedCapabilities';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -38,17 +50,23 @@ export namespace suspendTenantScope {
     isSuspended: {
       displayName: 'IsSuspended';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    maxStorageBytes: {
-      displayName: 'MaxStorageBytes';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
-    provisionedAt: {
-      displayName: 'ProvisionedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    suspendedAt: {
+      displayName: 'SuspendedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -71,12 +89,6 @@ export namespace suspendTenantScope {
       nullable: true;
       type: 'timestamp';
     };
-    usedStorageBytes: {
-      displayName: 'UsedStorageBytes';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
     validationDigest: {
       displayName: 'ValidationDigest';
       multiplicity: false;
@@ -86,9 +98,13 @@ export namespace suspendTenantScope {
   };
 
   /**
-   * Suspend a tenant scope to enforce deny-by-default authorization, blocking all new block and ref operations.
+   * Suspends a tenant scope, revoking all read and write capabilities and recording the suspension timestamp.
    */
   export interface Params {
+    readonly allowedCapabilities: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,11 +113,13 @@ export namespace suspendTenantScope {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSuspended?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isSuspended: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly maxStorageBytes: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly provisionedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly suspendedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly tenantId: ActionParam.PrimitiveType<'string'>;
 
@@ -109,15 +127,13 @@ export namespace suspendTenantScope {
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly usedStorageBytes: ActionParam.PrimitiveType<'integer'>;
-
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Suspend a tenant scope to enforce deny-by-default authorization, blocking all new block and ref operations.
+     * Suspends a tenant scope, revoking all read and write capabilities and recording the suspension timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: suspendTenantScope.Params,
@@ -132,29 +148,31 @@ export namespace suspendTenantScope {
 }
 
 /**
- * Suspend a tenant scope to enforce deny-by-default authorization, blocking all new block and ref operations.
+ * Suspends a tenant scope, revoking all read and write capabilities and recording the suspension timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} allowedCapabilities
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSuspended]
- * @param {ActionParam.PrimitiveType<"integer">} maxStorageBytes
- * @param {ActionParam.PrimitiveType<"timestamp">} [provisionedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} isSuspended
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [suspendedAt]
  * @param {ActionParam.PrimitiveType<"string">} tenantId
  * @param {ActionParam.PrimitiveType<"string">} tenantName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
- * @param {ActionParam.PrimitiveType<"integer">} usedStorageBytes
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface suspendTenantScope extends ActionDefinition<suspendTenantScope.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'suspendTenantScope';
-    description: 'Suspend a tenant scope to enforce deny-by-default authorization, blocking all new block and ref operations.';
+    description: 'Suspends a tenant scope, revoking all read and write capabilities and recording the suspension timestamp.';
     displayName: 'Suspend Tenant Scope';
     modifiedEntities: {
       TenantScope: {

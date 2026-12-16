@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ImmutableBlock } from './ImmutableBlock.js';
-import type { TenantScope } from './TenantScope.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,47 @@ import type {
 
 export namespace MutableRef {
   export type PropertyKeys =
+    | 'advanceCount'
+    | 'blockId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'currentCid'
+    | 'currentBlockCid'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'previousCid'
+    | 'lastAdvancedAt'
+    | 'ontologyVerificationState'
+    | 'previousBlockCid'
     | 'refId'
-    | 'refVersion'
-    | 'tenantId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly referencedBlocks: ImmutableBlock.ObjectSet;
-    readonly scopeTenant: $SingleLinkAccessor<TenantScope>;
+    readonly pointedBlocks: ImmutableBlock.ObjectSet;
+    readonly sourceBlock: $SingleLinkAccessor<ImmutableBlock>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AdvanceCount'
+     */
+    readonly advanceCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BlockId'
+     */
+    readonly blockId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,9 +67,9 @@ export namespace MutableRef {
     /**
      *   property status: active
      *
-     *   display name: 'CurrentCid'
+     *   display name: 'CurrentBlockCid'
      */
-    readonly currentCid: $PropType['string'] | undefined;
+    readonly currentBlockCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,9 +97,21 @@ export namespace MutableRef {
     /**
      *   property status: active
      *
-     *   display name: 'PreviousCid'
+     *   display name: 'LastAdvancedAt'
      */
-    readonly previousCid: $PropType['string'] | undefined;
+    readonly lastAdvancedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PreviousBlockCid'
+     */
+    readonly previousBlockCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +121,9 @@ export namespace MutableRef {
     /**
      *   property status: active
      *
-     *   display name: 'RefVersion'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly refVersion: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TenantId'
-     */
-    readonly tenantId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +166,7 @@ export interface MutableRef extends $ObjectTypeDefinition {
     strictProps: MutableRef.StrictProps;
     requiredProps: 'refId';
     apiName: 'MutableRef';
-    description: 'A mutable pointer that maps a logical key to the current immutable block CID, supporting Datomic-style retraction and successor chains.';
+    description: 'A mutable pointer that references an ImmutableBlock and can be advanced to point to a new block, enabling content-addressed versioning.';
     displayName: 'Mutable Reference';
     icon: {
       type: 'blueprint';
@@ -148,19 +175,37 @@ export interface MutableRef extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencedBlocks: $ObjectMetadata.Link<ImmutableBlock, true>;
-      scopeTenant: $ObjectMetadata.Link<TenantScope, false>;
+      pointedBlocks: $ObjectMetadata.Link<ImmutableBlock, true>;
+      sourceBlock: $ObjectMetadata.Link<ImmutableBlock, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'refId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AdvanceCount'
+       */
+      advanceCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BlockId'
+       */
+      blockId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,9 +215,9 @@ export interface MutableRef extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CurrentCid'
+       *   display name: 'CurrentBlockCid'
        */
-      currentCid: $PropertyDef<'string', 'nullable', 'single'>;
+      currentBlockCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,9 +245,21 @@ export interface MutableRef extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PreviousCid'
+       *   display name: 'LastAdvancedAt'
        */
-      previousCid: $PropertyDef<'string', 'nullable', 'single'>;
+      lastAdvancedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PreviousBlockCid'
+       */
+      previousBlockCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +269,9 @@ export interface MutableRef extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RefVersion'
+       *   display name: 'RepositoryAnchorId'
        */
-      refVersion: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TenantId'
-       */
-      tenantId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology network.awai.kotobasestoraged1adapter.ontology
+(ontology network.awai.kotobasestoraged1ontology.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-itonami-kotobase-storage-d1")
-  (:iri-base "https://itonami.cloud/ns/kotobase-storage-d1-adapter#")
+  (:iri-base "https://itonami.cloud/ns/kotobase-storage-d1-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :kotobase-storage-d1-adapter/ImmutableBlock
+  (class :kotobase-storage-d1-ontology/ImmutableBlock
     (:extends [:kotoba/Resource])
-    (:implements [:kotobase-storage-d1-adapter/DomainGovernedArtifact])
-    (:primary-key :kotobase-storage-d1-adapter/blockId)
-    (:required [:kotobase-storage-d1-adapter/blockId :kotobase-storage-d1-adapter/contentCid :kotobase-storage-d1-adapter/blockSizeBytes :kotobase-storage-d1-adapter/storageBackend :kotobase-storage-d1-adapter/isRetired :kotobase-storage-d1-adapter/tenantId :kotobase-storage-d1-adapter/refId :kotobase-storage-d1-adapter/backfillId :kotobase-storage-d1-adapter/projectionId])
-    (:invariant "Every ImmutableBlock must carry a valid CACAO signature from its originating tenant scope; unsigned blocks are rejected at persist time.")
-    (:meaning "Governance"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotobase-storage-d1-ontology/blockId)
+    (:required [:kotobase-storage-d1-ontology/blockId :kotobase-storage-d1-ontology/contentCid :kotobase-storage-d1-ontology/payloadSizeBytes :kotobase-storage-d1-ontology/storageBackend :kotobase-storage-d1-ontology/isReplicated :kotobase-storage-d1-ontology/refId :kotobase-storage-d1-ontology/projectionId :kotobase-storage-d1-ontology/backfillId])
+    (:invariant "contentCid and payloadSizeBytes are write-once; any subsequent write to these fields must be rejected.")
+    (:meaning "Enforces that once a block is persisted, its content CID and payload size are never modified."))
 
-  (class :kotobase-storage-d1-adapter/MutableRef
+  (class :kotobase-storage-d1-ontology/MutableRef
     (:extends [:kotoba/Resource])
-    (:implements [:kotobase-storage-d1-adapter/DomainGovernedArtifact])
-    (:primary-key :kotobase-storage-d1-adapter/refId)
-    (:required [:kotobase-storage-d1-adapter/refId :kotobase-storage-d1-adapter/currentCid :kotobase-storage-d1-adapter/previousCid :kotobase-storage-d1-adapter/refVersion :kotobase-storage-d1-adapter/isActive :kotobase-storage-d1-adapter/tenantId])
-    (:invariant "TenantScope defaults to isSuspended=true; access is granted only through explicit capability grants, never by absence of a deny rule.")
-    (:meaning "Authorization"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotobase-storage-d1-ontology/refId)
+    (:required [:kotobase-storage-d1-ontology/refId :kotobase-storage-d1-ontology/currentBlockCid :kotobase-storage-d1-ontology/previousBlockCid :kotobase-storage-d1-ontology/advanceCount :kotobase-storage-d1-ontology/lastAdvancedAt :kotobase-storage-d1-ontology/isActive :kotobase-storage-d1-ontology/blockId])
+    (:invariant "advanceCount must equal the number of distinct previousBlockCid values recorded; currentBlockCid must differ from previousBlockCid after eac")
+    (:meaning "Ensures that advancing a mutable ref always records the previous block CID and increments the advance count atomically."))
 
-  (class :kotobase-storage-d1-adapter/TenantScope
+  (class :kotobase-storage-d1-ontology/DatomicProjection
     (:extends [:kotoba/Resource])
-    (:implements [:kotobase-storage-d1-adapter/DomainGovernedArtifact])
-    (:primary-key :kotobase-storage-d1-adapter/tenantId)
-    (:required [:kotobase-storage-d1-adapter/tenantId :kotobase-storage-d1-adapter/tenantName :kotobase-storage-d1-adapter/maxStorageBytes :kotobase-storage-d1-adapter/usedStorageBytes :kotobase-storage-d1-adapter/isSuspended :kotobase-storage-d1-adapter/provisionedAt])
-    (:invariant "MutableRef.previousCid must form a contiguous chain back to the genesis block; any gap invalidates the successor lineage.")
-    (:meaning "Provenance"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotobase-storage-d1-ontology/projectionId)
+    (:required [:kotobase-storage-d1-ontology/projectionId :kotobase-storage-d1-ontology/sourceBlockCid :kotobase-storage-d1-ontology/txCount :kotobase-storage-d1-ontology/lastProjectedAt :kotobase-storage-d1-ontology/isConsistent :kotobase-storage-d1-ontology/schemaVersion :kotobase-storage-d1-ontology/tenantId])
+    (:invariant "isConsistent must be false until txCount equals the total number of linked sourceBlocks.")
+    (:meaning "Guarantees that a projection is only marked consistent when all source blocks have been fully applied."))
 
-  (class :kotobase-storage-d1-adapter/R2BackfillRecord
+  (class :kotobase-storage-d1-ontology/R2BackfillRecord
     (:extends [:kotoba/Resource])
-    (:implements [:kotobase-storage-d1-adapter/DomainGovernedArtifact])
-    (:primary-key :kotobase-storage-d1-adapter/backfillId)
-    (:required [:kotobase-storage-d1-adapter/backfillId :kotobase-storage-d1-adapter/sourceBlockId :kotobase-storage-d1-adapter/targetR2Key :kotobase-storage-d1-adapter/backfillStatus :kotobase-storage-d1-adapter/startedAt :kotobase-storage-d1-adapter/completedAt])
-    (:invariant "usedStorageBytes must never exceed maxStorageBytes; persist-immutable-block action fails with a quota-exceeded error when the limit is reach")
-    (:meaning "Resource Governance"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotobase-storage-d1-ontology/backfillId)
+    (:required [:kotobase-storage-d1-ontology/backfillId :kotobase-storage-d1-ontology/sourceBlockCid :kotobase-storage-d1-ontology/r2ObjectKey :kotobase-storage-d1-ontology/status :kotobase-storage-d1-ontology/startedAt :kotobase-storage-d1-ontology/completedAt :kotobase-storage-d1-ontology/bytesTransferred])
+    (:invariant "When isSuspended is true, no governedProjection may be read or written through this tenant scope.")
+    (:meaning "Enforces deny-by-default authorization: a suspended tenant scope must reject all operations on its governed projections."))
 
-  (class :kotobase-storage-d1-adapter/DatomicProjection
+  (class :kotobase-storage-d1-ontology/SloQualification
     (:extends [:kotoba/Resource])
-    (:implements [:kotobase-storage-d1-adapter/DomainGovernedArtifact])
-    (:primary-key :kotobase-storage-d1-adapter/projectionId)
-    (:required [:kotobase-storage-d1-adapter/projectionId :kotobase-storage-d1-adapter/schemaVersion :kotobase-storage-d1-adapter/entityCount :kotobase-storage-d1-adapter/lastTxTimestamp :kotobase-storage-d1-adapter/isConsistent :kotobase-storage-d1-adapter/graphCidIndex])
-    (:invariant "DatomicProjection.isConsistent must be true before any query is served; inconsistent projections trigger automatic rebuild via rebuild-datom")
-    (:meaning "Data Integrity"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotobase-storage-d1-ontology/qualificationId)
+    (:required [:kotobase-storage-d1-ontology/qualificationId :kotobase-storage-d1-ontology/targetLatencyMs :kotobase-storage-d1-ontology/measuredLatencyMs :kotobase-storage-d1-ontology/isQualified :kotobase-storage-d1-ontology/sampleCount :kotobase-storage-d1-ontology/qualifiedAt :kotobase-storage-d1-ontology/sloTier])
+    (:invariant "status must follow the ordering pending < in-progress < (completed | failed); completedAt must be non-null only when status is completed.")
+    (:meaning "Ensures that a backfill record transitions through a valid state machine: pending → in-progress → completed or failed."))
 
-  (class :kotobase-storage-d1-adapter/SloQualification
+  (class :kotobase-storage-d1-ontology/TenantScope
     (:extends [:kotoba/Resource])
-    (:implements [:kotobase-storage-d1-adapter/DomainGovernedArtifact])
-    (:primary-key :kotobase-storage-d1-adapter/sloId)
-    (:required [:kotobase-storage-d1-adapter/sloId :kotobase-storage-d1-adapter/targetLatencyMs :kotobase-storage-d1-adapter/measuredLatencyMs :kotobase-storage-d1-adapter/targetAvailability :kotobase-storage-d1-adapter/measuredAvailability :kotobase-storage-d1-adapter/qualifiedAt :kotobase-storage-d1-adapter/isQualified])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotobase-storage-d1-ontology/tenantId)
+    (:required [:kotobase-storage-d1-ontology/tenantId :kotobase-storage-d1-ontology/tenantName :kotobase-storage-d1-ontology/isSuspended :kotobase-storage-d1-ontology/allowedCapabilities :kotobase-storage-d1-ontology/suspendedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A service-level objective qualification record tracking whether a deployment meets latency, throughput, and availability targets."))
+    (:meaning "A tenant-scoped access boundary that governs which blocks, refs, and projections a tenant can read or write, with deny-by-default authorization."))
 
-  (relation :kotobase-storage-d1-adapter/tenantOwnsBlock
-    (:from :kotobase-storage-d1-adapter/TenantScope)
-    (:to :kotobase-storage-d1-adapter/ImmutableBlock)
-    (:foreign-key :kotobase-storage-d1-adapter/tenantId))
+  (relation :kotobase-storage-d1-ontology/blockHasMutableRef
+    (:from :kotobase-storage-d1-ontology/ImmutableBlock)
+    (:to :kotobase-storage-d1-ontology/MutableRef)
+    (:foreign-key :kotobase-storage-d1-ontology/blockId))
 
-  (relation :kotobase-storage-d1-adapter/refPointsToBlock
-    (:from :kotobase-storage-d1-adapter/MutableRef)
-    (:to :kotobase-storage-d1-adapter/ImmutableBlock)
-    (:foreign-key :kotobase-storage-d1-adapter/refId))
+  (relation :kotobase-storage-d1-ontology/mutableRefPointsToBlock
+    (:from :kotobase-storage-d1-ontology/MutableRef)
+    (:to :kotobase-storage-d1-ontology/ImmutableBlock)
+    (:foreign-key :kotobase-storage-d1-ontology/refId))
 
-  (relation :kotobase-storage-d1-adapter/backfillSourceBlock
-    (:from :kotobase-storage-d1-adapter/R2BackfillRecord)
-    (:to :kotobase-storage-d1-adapter/ImmutableBlock)
-    (:foreign-key :kotobase-storage-d1-adapter/backfillId))
+  (relation :kotobase-storage-d1-ontology/projectionDerivedFromBlock
+    (:from :kotobase-storage-d1-ontology/DatomicProjection)
+    (:to :kotobase-storage-d1-ontology/ImmutableBlock)
+    (:foreign-key :kotobase-storage-d1-ontology/projectionId))
 
-  (relation :kotobase-storage-d1-adapter/projectionIndexesBlock
-    (:from :kotobase-storage-d1-adapter/DatomicProjection)
-    (:to :kotobase-storage-d1-adapter/ImmutableBlock)
-    (:foreign-key :kotobase-storage-d1-adapter/projectionId))
+  (relation :kotobase-storage-d1-ontology/backfillTargetsBlock
+    (:from :kotobase-storage-d1-ontology/R2BackfillRecord)
+    (:to :kotobase-storage-d1-ontology/ImmutableBlock)
+    (:foreign-key :kotobase-storage-d1-ontology/backfillId))
 
-  (relation :kotobase-storage-d1-adapter/tenantScopedRef
-    (:from :kotobase-storage-d1-adapter/TenantScope)
-    (:to :kotobase-storage-d1-adapter/MutableRef)
-    (:foreign-key :kotobase-storage-d1-adapter/tenantId))
+  (relation :kotobase-storage-d1-ontology/tenantGovernsProjection
+    (:from :kotobase-storage-d1-ontology/TenantScope)
+    (:to :kotobase-storage-d1-ontology/DatomicProjection)
+    (:foreign-key :kotobase-storage-d1-ontology/tenantId))
 
-  (action :kotobase-storage-d1-adapter/persist-immutable-block
-    (:target :kotobase-storage-d1-adapter/ImmutableBlock)
+  (cross-relation :kotobase-storage-d1-ontology/kotobaseStorageD1OntologyToRepositoryAnchor
+    (:from :kotobase-storage-d1-ontology/ImmutableBlock)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kotobase-storage-d1-ontology/repositoryAnchorId))
+
+  (cross-relation :kotobase-storage-d1-ontology/kotobaseStorageD1OntologyToCanonicalParent
+    (:from :kotobase-storage-d1-ontology/ImmutableBlock)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kotobase-storage-d1-ontology/canonicalTargetId))
+
+  (action :kotobase-storage-d1-ontology/persist-immutable-block
+    (:target :kotobase-storage-d1-ontology/ImmutableBlock)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new immutable block with content-addressed CID and CACAO-signed authority, enforcing tenant quota limits."))
+    (:meaning "Creates a new immutable block record with content-addressed CID and records the storage backend used for persistence."))
 
-  (action :kotobase-storage-d1-adapter/advance-mutable-ref
-    (:target :kotobase-storage-d1-adapter/MutableRef)
+  (action :kotobase-storage-d1-ontology/advance-mutable-ref
+    (:target :kotobase-storage-d1-ontology/MutableRef)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Update a mutable reference to point to a new block CID, recording the previous CID for successor chain tracking."))
+    (:meaning "Advances a mutable reference to point to a new immutable block, incrementing the advance count and recording the previous block CID."))
 
-  (action :kotobase-storage-d1-adapter/initiate-r2-backfill
-    (:target :kotobase-storage-d1-adapter/R2BackfillRecord)
+  (action :kotobase-storage-d1-ontology/initiate-r2-backfill
+    (:target :kotobase-storage-d1-ontology/R2BackfillRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Start a backfill operation to migrate blocks from the retired D1 database to R2 object storage."))
+    (:meaning "Initiates a backfill operation to migrate a block from D1 storage to R2, creating a new backfill record with pending status."))
 
-  (action :kotobase-storage-d1-adapter/suspend-tenant-scope
-    (:target :kotobase-storage-d1-adapter/TenantScope)
+  (action :kotobase-storage-d1-ontology/rebuild-datomic-projection
+    (:target :kotobase-storage-d1-ontology/DatomicProjection)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Suspend a tenant scope to enforce deny-by-default authorization, blocking all new block and ref operations."))
+    (:meaning "Triggers a full rebuild of the Datomic projection from source blocks, resetting transaction count and marking consistency as pending."))
 
-  (action :kotobase-storage-d1-adapter/run-slo-qualification
-    (:target :kotobase-storage-d1-adapter/SloQualification)
+  (action :kotobase-storage-d1-ontology/run-slo-qualification
+    (:target :kotobase-storage-d1-ontology/SloQualification)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Evaluate current deployment metrics against defined SLO targets and record qualification results."))
+    (:meaning "Executes an SLO qualification run against storage operations, measuring latency and determining pass/fail against the target threshold."))
 
-  (action :kotobase-storage-d1-adapter/rebuild-datomic-projection
-    (:target :kotobase-storage-d1-adapter/DatomicProjection)
+  (action :kotobase-storage-d1-ontology/suspend-tenant-scope
+    (:target :kotobase-storage-d1-ontology/TenantScope)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Rebuild the Datomic-shaped projection from source blocks, applying the current schema migration version."))
+    (:meaning "Suspends a tenant scope, revoking all read and write capabilities and recording the suspension timestamp."))
 
 )
